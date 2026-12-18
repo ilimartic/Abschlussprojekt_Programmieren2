@@ -1,5 +1,6 @@
 #include <Eigen/Dense>
 #include <iostream>
+#define IGNORE_MISSING_TILES_FOLDER
 #include "mcigraph.hpp"
 
 int main() {

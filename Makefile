@@ -26,8 +26,7 @@ build/%.o: src/%.cpp | build
 
 # wegen gitignore:
 build:
-	mkdir build
-
+	if not exist build mkdir build
 # adds commands "all" and "run"
 .PHONY: all run
 # all builds everything
