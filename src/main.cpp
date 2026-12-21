@@ -3,25 +3,21 @@
 #define IGNORE_MISSING_TILES_FOLDER
 #include "mcigraph.hpp"
 #include "model.hpp"
+#include "solver.hpp"
+
 
 int main() {
-    MechanicalModel model = create_model(5, 3);
+    MechanicalModel model = create_model(2, 2);
 
-    set_bearing(model, 0, 2, true, true);
-    set_bearing(model, 4, 2, false, true);
+    for (int i = 0; i < model.springs.size(); i++) {
+        Spring spring = model.springs[i];
 
-    set_force(model, 2, 0, 0.0, 1.0);
-
-    std::cout << set_force(model, 5, 0, 0.0, 1.0) << std::endl;
-
-    for (int i = 0; i < model.points.size(); i++) {
-        std::cout << i
-                << " | fixed_x: " << model.points[i].fixed_x
-                << " | fixed_z: " << model.points[i].fixed_z
-                << " | fx: " << model.points[i].fx
-                << " | fz: " << model.points[i].fz
-                << std::endl;
+        ComputeMatrix Ko = local_stiffness_matrix(model, spring);
+        
+        std::cout << "Spring: " << spring.i << " - " << spring.j << std::endl;
+        std::cout << Ko << std::endl << std::endl;
     }
-
+ 
+ 
     return 0;
 }
