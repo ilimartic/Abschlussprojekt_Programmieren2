@@ -31,4 +31,7 @@ struct MechanicalModel {
 };
 
 MechanicalModel create_model (int width, int height);
+int set_bearing(MechanicalModel& model, int x, int z, bool fixed_x, bool fixed_z);
+int set_force(MechanicalModel& model, int x, int z, double fx, double fz);
+bool is_valid_position(const MechanicalModel& model, int x, int z);
 #endif
