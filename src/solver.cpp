@@ -1,4 +1,5 @@
 #include "solver.hpp"
+#include <cmath>
 
 ComputeMatrix kronecker_prod(ComputeMatrix& K, ComputeMatrix& O) {
     ComputeMatrix result(2 * K.rows(), 2 * K.cols());
@@ -51,6 +52,9 @@ ComputeMatrix global_stiffness_matrix(const MechanicalModel& model) {
 
     for (int i = 0; i < model.springs.size(); i++) {
         const Spring& spring = model.springs[i];
+        if (!model.points[spring.i].active || !model.points[spring.j].active) {
+            continue;
+        }
         ComputeMatrix Ko = local_stiffness_matrix(model, spring);
 
         int indices[4] = {2 * spring.i, 2 * spring.i +1, 2 * spring.j, 2 * spring.j + 1};
@@ -72,6 +76,9 @@ ComputeVector global_force_vector(const MechanicalModel& model) {
     ComputeVector F = ComputeVector::Zero(dof);
 
     for (int i = 0; i < n; i++) {
+        if (!model.points[i].active) {
+            continue;
+        }
         F[2 * i] = model.points[i].fx;
         F[2 * i + 1] = model.points[i].fz;
     }
@@ -82,13 +89,13 @@ ComputeVector global_force_vector(const MechanicalModel& model) {
 
 void apply_boundary_conditions(const MechanicalModel& model, ComputeMatrix& Kg, ComputeVector& F) {
     for (int i = 0; i < model.points.size(); i++) {
-        if (model.points[i].fixed_x) {
+        if (model.points[i].fixed_x || !model.points[i].active) {
             Kg.row(2 * i).setZero();
             Kg.col(2 * i).setZero();
             Kg(2 * i, 2 * i) = 1.0;
             F[2 * i] = 0;
         }
-        if (model.points[i].fixed_z) {
+        if (model.points[i].fixed_z || !model.points[i].active) {
             Kg.row(2 * i + 1).setZero();
             Kg.col(2 * i + 1).setZero();
             Kg(2 * i + 1, 2 * i + 1) = 1.0;
@@ -117,6 +124,10 @@ void calculate_spring_energies(MechanicalModel& model) {
     for (int i = 0; i < model.springs.size(); i++) {
         Spring& spring = model.springs[i];
 
+        if (!model.points[spring.i].active || !model.points[spring.j].active) {
+            spring.energy = 0.0;
+            continue;
+        }
         const MassPoint& point_i = model.points[spring.i];
         const MassPoint& point_j = model.points[spring.j];
 
@@ -142,6 +153,10 @@ void calculate_point_energies(MechanicalModel& model) {
 
         MassPoint& point_i = model.points[spring.i];
         MassPoint& point_j = model.points[spring.j];
+
+        if (!point_i.active || !point_j.active) {
+            continue;   
+        }
 
         point_i.energy += 0.5 * spring.energy;
         point_j.energy += 0.5 * spring.energy;
