@@ -9,15 +9,17 @@
 int main() {
     MechanicalModel model = create_model(2, 2);
 
-    for (int i = 0; i < model.springs.size(); i++) {
-        Spring spring = model.springs[i];
+    set_bearing(model, 0, 0, true, true);
+    set_bearing(model, 1, 0, false, true);
 
-        ComputeMatrix Ko = local_stiffness_matrix(model, spring);
-        
-        std::cout << "Spring: " << spring.i << " - " << spring.j << std::endl;
-        std::cout << Ko << std::endl << std::endl;
+    set_force(model, 1, 1, 0.0, 10.0);
+
+    solve_model(model);
+
+    for (int i = 0; i < model.points.size(); i++) {
+        std::cout << i << ": "
+                  << model.points[i].energy << " J" << std::endl;
     }
- 
- 
+
     return 0;
 }

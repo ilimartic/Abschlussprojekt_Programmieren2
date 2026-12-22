@@ -11,4 +11,12 @@ ComputeMatrix kronecker_prod(ComputeMatrix& K, ComputeMatrix& O);
 ComputeMatrix spring_stiffness_matrix(double k);
 ComputeMatrix orientation_matrix(const MassPoint& point_i, const MassPoint& point_j);
 ComputeMatrix local_stiffness_matrix(const MechanicalModel& model, const Spring& spring);
+ComputeMatrix global_stiffness_matrix(const MechanicalModel& model);
+ComputeVector global_force_vector(const MechanicalModel& model);
+void apply_boundary_conditions(const MechanicalModel& model, ComputeMatrix& Kg, ComputeVector& F);
+ComputeVector solve_displacements(const ComputeMatrix& Kg, const ComputeVector& F);
+void update_displacements(MechanicalModel& model, const ComputeVector& U);
+void calculate_spring_energies(MechanicalModel& model);
+void calculate_point_energies(MechanicalModel& model);
+void solve_model(MechanicalModel& model);
 #endif
