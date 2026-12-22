@@ -4,27 +4,20 @@
 #include "mcigraph.hpp"
 #include "model.hpp"
 #include "solver.hpp"
+#include "connectivity.hpp"
 
 
 int main() {
-    MechanicalModel model = create_model(2, 2);
+    MechanicalModel model = create_model(3, 3);
 
-    set_bearing(model, 0, 0, true, true);
-    set_bearing(model, 1, 0, false, true);
+    std::cout << "all points active\t" << is_connected(model) << std::endl;
 
-    set_force(model, 1, 1, 0.0, 10.0);
+    model.points[4].active = false;
+    std::cout << "deactivated center\t" << is_connected(model) << std::endl;
 
-    solve_model(model);
-
-    model.points[2].active = false;
-
-    solve_model(model);
-
-    for (int i = 0; i < model.points.size(); i++) {
-        const MassPoint& point = model.points[i];
-
-        std::cout << i << ": " << point.ux << ", " << point.uz << " | " << point.energy << " J" << std::endl;
-    }
+    model.points[1].active = false;
+    model.points[7].active = false;
+    std::cout << "deactivate mid col\t" << is_connected(model) << std::endl;
 
     return 0;
 }
