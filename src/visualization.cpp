@@ -1,6 +1,57 @@
 #include "visualization.hpp"
 #define IGNORE_MISSING_TILES_FOLDER
 #include "mcigraph.hpp"
+#include <cmath>
+
+void draw_bearing(const MassPoint& point, int screen_x, int screen_z) {
+    if (point.fixed_z) { 
+        if (point.fixed_x) { // fixed x and z
+            draw_line(screen_x, screen_z, screen_x - 10, screen_z + 15, 0, 0, 0);
+            draw_line(screen_x, screen_z, screen_x + 10, screen_z + 15, 0, 0, 0);
+            draw_line(screen_x - 10, screen_z + 15, screen_x + 10, screen_z + 15, 0, 0, 0);
+            draw_line(screen_x - 15, screen_z + 17, screen_x + 15, screen_z + 17, 0, 0, 0);
+        } else { // fixed z
+            draw_line(screen_x, screen_z, screen_x - 10, screen_z + 15, 0, 0, 0);
+            draw_line(screen_x, screen_z, screen_x + 10, screen_z + 15, 0, 0, 0);
+            draw_line(screen_x - 10, screen_z + 15, screen_x + 10, screen_z + 15, 0, 0, 0);
+            draw_circle(screen_x - 5, screen_z + 18, 3, true, 0, 0, 0);
+            draw_circle(screen_x + 5, screen_z + 18, 3, true, 0, 0, 0);
+            draw_line(screen_x - 15, screen_z + 21, screen_x + 15, screen_z + 21, 0, 0, 0);
+        }
+    } else if (point.fixed_x) { // fixed x
+        draw_line(screen_x, screen_z, screen_x + 15, screen_z + 10, 0, 0, 0);
+        draw_line(screen_x, screen_z, screen_x + 15, screen_z - 10, 0, 0, 0);
+        draw_line(screen_x + 15, screen_z - 10, screen_x + 15, screen_z + 10, 0, 0, 0);
+        draw_circle(screen_x + 18, screen_z - 5, 3, true, 0, 0, 0);
+        draw_circle(screen_x + 18, screen_z + 5, 3, true, 0, 0, 0);
+        draw_line(screen_x + 21, screen_z - 15, screen_x + 21, screen_z + 15, 0, 0, 0);
+    }
+}
+
+void draw_force(const MassPoint& point, int screen_x, int screen_z, double force_scale = 5.0) {
+    if (point.fx == 0.0 && point.fz == 0.0) {
+        return;
+    }
+    int screen_x_end = screen_x + point.fx * force_scale;
+    int screen_z_end = screen_z + point.fz * force_scale;
+    draw_line(screen_x, screen_z, screen_x_end, screen_z_end, 255, 0, 0);
+
+    double force_magnitude = std::sqrt(point.fx * point.fx + point.fz * point.fz);
+    double nx = point.fx / force_magnitude;
+    double nz = point.fz / force_magnitude;
+    double x_orthogonal = - nz;
+    double z_orthogonal = nx;
+
+    const double head_length = 10.0;
+    const double head_width = 5.0;
+    int x_head_1 = screen_x_end - head_length * nx + head_width * x_orthogonal;
+    int z_head_1 = screen_z_end - head_length * nz + head_width * z_orthogonal;
+    int x_head_2 = screen_x_end - head_length * nx - head_width * x_orthogonal;
+    int z_head_2 = screen_z_end - head_length * nz - head_width * z_orthogonal;
+    draw_line(screen_x_end, screen_z_end, x_head_1, z_head_1, 255, 0, 0);
+    draw_line(screen_x_end, screen_z_end, x_head_2, z_head_2, 255, 0, 0);
+}
+
 
 void draw_model(const MechanicalModel& model, double scale, double offset_x, double offset_z) {
 
@@ -26,6 +77,8 @@ void draw_model(const MechanicalModel& model, double scale, double offset_x, dou
         int screen_x = point.x * scale + offset_x;
         int screen_z = point.z * scale + offset_z;
 
+        draw_bearing(point, screen_x, screen_z);
+        draw_force(point, screen_x, screen_z);
         draw_circle(screen_x, screen_z, 5, false, 50, 100, 220);
     }
 }
