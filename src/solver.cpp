@@ -199,3 +199,16 @@ bool is_mechanically_stable(const MechanicalModel& model) {
     }
     return true;
 }
+
+
+double calculate_compliance(const MechanicalModel& model) {
+    double compliance = 0.0;
+    for (int i = 0; i < model.points.size(); i++) {
+        if (!model.points[i].active) {
+            continue;
+        }
+        compliance += model.points[i].fx * model.points[i].ux + model.points[i].fz * model.points[i].uz;
+    }
+
+    return compliance;
+}

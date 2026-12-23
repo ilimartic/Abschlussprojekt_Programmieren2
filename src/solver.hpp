@@ -21,4 +21,6 @@ void calculate_point_energies(MechanicalModel& model);
 void solve_model(MechanicalModel& model);
 
 bool is_mechanically_stable(const MechanicalModel& model);
+
+double calculate_compliance(const MechanicalModel& model);
 #endif

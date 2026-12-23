@@ -16,13 +16,18 @@ int main() {
     set_force(model, 2, 0, 0.0, 10.0);
 
     solve_model(model);
-    std::cout << "ux: " << model.points[2].ux << std::endl;
-    std::cout << "uz: " << model.points[2].uz << std::endl;
+    double initial_compliance = calculate_compliance(model);
 
+    optimize_model(model, 10.0);
+    double final_compliance = calculate_compliance(model);
+
+    std::cout << "Initial compliance: " << initial_compliance << std::endl;
+    std::cout << "Final compliance: " << final_compliance << std::endl;
+    
     while (running()) {
         begin_drawing();
 
-        draw_model(model, 200, 200, 200, 0.05);
+        draw_model(model, 200, 200, 200, 0.0);
 
         end_drawing();
     }

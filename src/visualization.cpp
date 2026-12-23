@@ -52,8 +52,21 @@ void draw_force(const MassPoint& point, int screen_x, int screen_z, double force
     draw_line(screen_x_end, screen_z_end, x_head_2, z_head_2, 255, 0, 0);
 }
 
+double get_max_energy(const MechanicalModel& model) {
+    double max_energy = 0.0;
+    for (int i = 0; i < model.points.size(); i++) {
+        if (!model.points[i].active) {
+            continue;
+        }
+        if (model.points[i].energy > max_energy) {
+            max_energy = model.points[i].energy;
+        }
+    }
+    return max_energy;
+}
 
 void draw_model(const MechanicalModel& model, double scale, double offset_x, double offset_z, double deformation_scale) {
+    double max_energy = get_max_energy(model);
 
     for (int i = 0; i < model.springs.size(); i++) {
         const Spring& spring = model.springs[i];
@@ -77,8 +90,16 @@ void draw_model(const MechanicalModel& model, double scale, double offset_x, dou
         int screen_x = (point.x + point.ux * deformation_scale) * scale + offset_x;
         int screen_z = (point.z + point.uz * deformation_scale) * scale + offset_z;
 
+        double normalized_energy = 0.0;
+        if (max_energy > 0.0) {
+            normalized_energy = point.energy / max_energy;
+        }
+        int red = 255 * normalized_energy;
+        int green = 0;
+        int blue = 255 * (1 - normalized_energy);
+
         draw_bearing(point, screen_x, screen_z);
         draw_force(point, screen_x, screen_z);
-        draw_circle(screen_x, screen_z, 5, false, 50, 100, 220);
+        draw_circle(screen_x, screen_z, 5, false, red, green, blue);
     }
 }
