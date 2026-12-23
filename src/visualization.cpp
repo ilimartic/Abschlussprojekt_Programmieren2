@@ -53,7 +53,7 @@ void draw_force(const MassPoint& point, int screen_x, int screen_z, double force
 }
 
 
-void draw_model(const MechanicalModel& model, double scale, double offset_x, double offset_z) {
+void draw_model(const MechanicalModel& model, double scale, double offset_x, double offset_z, double deformation_scale) {
 
     for (int i = 0; i < model.springs.size(); i++) {
         const Spring& spring = model.springs[i];
@@ -62,10 +62,10 @@ void draw_model(const MechanicalModel& model, double scale, double offset_x, dou
         if (!point_i.active || !point_j.active) {
             continue;
         }
-        int screen_x_i = point_i.x * scale + offset_x;
-        int screen_z_i = point_i.z * scale + offset_z;
-        int screen_x_j = point_j.x * scale + offset_x;
-        int screen_z_j = point_j.z * scale + offset_z;
+        int screen_x_i = (point_i.x + point_i.ux * deformation_scale) * scale + offset_x;
+        int screen_z_i = (point_i.z + point_i.uz * deformation_scale) * scale + offset_z;
+        int screen_x_j = (point_j.x + point_j.ux * deformation_scale) * scale + offset_x;
+        int screen_z_j = (point_j.z + point_j.uz * deformation_scale) * scale + offset_z;
 
         draw_line(screen_x_i, screen_z_i, screen_x_j, screen_z_j, 150, 150, 150);
     }
@@ -74,8 +74,8 @@ void draw_model(const MechanicalModel& model, double scale, double offset_x, dou
         if (!point.active) {
             continue;
         }
-        int screen_x = point.x * scale + offset_x;
-        int screen_z = point.z * scale + offset_z;
+        int screen_x = (point.x + point.ux * deformation_scale) * scale + offset_x;
+        int screen_z = (point.z + point.uz * deformation_scale) * scale + offset_z;
 
         draw_bearing(point, screen_x, screen_z);
         draw_force(point, screen_x, screen_z);
