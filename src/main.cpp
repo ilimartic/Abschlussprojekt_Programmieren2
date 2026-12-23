@@ -7,8 +7,10 @@
 #include "connectivity.hpp"
 #include "optimizer.hpp"
 #include "visualization.hpp"
+#include "tests.hpp"
 
 int main() {
+    /*
     MechanicalModel model = create_model(5, 3);
 
     set_bearing(model, 0, 2, true, true);
@@ -31,6 +33,9 @@ int main() {
 
         end_drawing();
     }
+    */
+
+    test_optimizer();
 
     return 0;
 }
