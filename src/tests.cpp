@@ -103,3 +103,38 @@ void test_optimizer() {
 }
 
 
+
+MechanicalModel test_mbb(MechanicalModel& initial_model) {
+    const int width = 31;
+    const int height = 8;
+
+    MechanicalModel model = create_model(width, height);
+
+    set_bearing(model, width - 1, height - 1, true, true);
+    set_bearing(model, 0, height - 1, false, true);
+    set_force(model, width / 2, 0, 0.0, 1.0);
+
+    solve_model(model);
+    initial_model = model;
+    double initial_mass = calculate_mass(model);
+    double initial_compliance = calculate_compliance(model);
+    double target_mass = initial_mass * 0.5;
+
+    optimize_model(model, target_mass);
+
+    double final_mass = calculate_mass(model);
+    double final_compliance = calculate_compliance(model);
+
+    std::cout << "\nMBB benchmark results:" << std::endl;
+    std::cout << "Initial mass: " << initial_mass << "kg" << std::endl;
+    std::cout << "Final mass: " << final_mass << "kg" << std::endl;
+    std::cout << "Initial compliance: " << initial_compliance << std::endl;
+    std::cout << "Final compliance: " << final_compliance << std::endl;
+    std::cout << "Relative stiffness: " << initial_compliance / final_compliance * 100.0 << "%" << std::endl;
+
+    std::cout << std::boolalpha;
+    std::cout << "Connected: " << is_connected(model) << std::endl;
+    std::cout << "Stable: " << is_mechanically_stable(model) << std::endl;
+
+    return model;
+}

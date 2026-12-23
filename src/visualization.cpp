@@ -28,7 +28,7 @@ void draw_bearing(const MassPoint& point, int screen_x, int screen_z) {
     }
 }
 
-void draw_force(const MassPoint& point, int screen_x, int screen_z, double force_scale = 5.0) {
+void draw_force(const MassPoint& point, int screen_x, int screen_z, double force_scale = 25.0) {
     if (point.fx == 0.0 && point.fz == 0.0) {
         return;
     }

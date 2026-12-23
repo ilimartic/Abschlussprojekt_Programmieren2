@@ -1,7 +1,9 @@
 #ifndef TESTS_HPP
 #define TESTS_HPP
 
-void test_optimizer();
+#include "model.hpp"
 
+void test_optimizer();
+MechanicalModel test_mbb(MechanicalModel& initial_model);
 
 #endif
