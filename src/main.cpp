@@ -8,16 +8,19 @@
 
 
 int main() {
-    MechanicalModel model = create_model(3, 3);
+    MechanicalModel model = create_model(2, 2);
 
-    std::cout << "all points active\t" << is_connected(model) << std::endl;
+    std::cout << std::boolalpha;
 
-    model.points[4].active = false;
-    std::cout << "deactivated center\t" << is_connected(model) << std::endl;
+    std::cout << "no bearings : " << is_mechanically_stable(model) << std::endl;
 
-    model.points[1].active = false;
-    model.points[7].active = false;
-    std::cout << "deactivate mid col\t" << is_connected(model) << std::endl;
+    set_bearing(model, 0, 0, true, true);
+    set_bearing(model, 1, 0, false, true);
+    std::cout << "two bearings (should be stable) : " << is_mechanically_stable(model) << std::endl;
+
+    set_bearing(model, 1, 0, false, false);
+    model.points[2].active = false;
+    std::cout << "one bearing : " << is_mechanically_stable(model) << std::endl;
 
     return 0;
 }

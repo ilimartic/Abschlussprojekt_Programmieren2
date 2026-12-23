@@ -177,3 +177,25 @@ void solve_model(MechanicalModel& model) {
     calculate_spring_energies(model);
     calculate_point_energies(model);
 }
+
+
+
+bool is_mechanically_stable(const MechanicalModel& model) {
+    ComputeMatrix Kg = global_stiffness_matrix(model);
+    ComputeVector F = global_force_vector(model);
+    apply_boundary_conditions(model, Kg, F);
+
+    Eigen::LDLT<ComputeMatrix> ldlt(Kg);
+    if (ldlt.info() != Eigen::Success || !ldlt.isPositive()) {
+        return false;
+    }
+    ComputeVector D = ldlt.vectorD();
+
+    const double tolerance = 1e-8;
+    for (int i = 0; i < D.size(); i++) {
+        if (!std::isfinite(D[i]) || D[i] <= tolerance) {
+            return false;
+        }
+    }
+    return true;
+}

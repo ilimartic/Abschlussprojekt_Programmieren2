@@ -19,4 +19,6 @@ void update_displacements(MechanicalModel& model, const ComputeVector& U);
 void calculate_spring_energies(MechanicalModel& model);
 void calculate_point_energies(MechanicalModel& model);
 void solve_model(MechanicalModel& model);
+
+bool is_mechanically_stable(const MechanicalModel& model);
 #endif
