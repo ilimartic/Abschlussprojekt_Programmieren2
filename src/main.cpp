@@ -13,6 +13,8 @@ int main() {
     MechanicalModel initial_model;
     MechanicalModel model = test_mbb(initial_model);
 
+    run_tests();
+
     
     while (running()) {
         begin_drawing();
@@ -20,7 +22,7 @@ int main() {
         draw_model(initial_model, 25.0, 265.0, 30.0, 0.0);
         draw_model(model, 25.0, 265.0, 260.0, 0.0);
         draw_model(model, 25.0, 265.0, 490.0, 0.01);
-        
+
         end_drawing();
     }
     

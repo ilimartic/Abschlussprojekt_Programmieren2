@@ -4,6 +4,10 @@
 #include "optimizer.hpp"
 #include "connectivity.hpp"
 #include <iostream>
+#include <cassert>
+#include <cmath>
+#include <limits>
+
 
 void generate_combinations(const std::vector<int>& candidates, int points_to_remove, int start_index, std::vector<int>& selected, std::vector<std::vector<int>>& combinations) {
     if (selected.size() == points_to_remove) {
@@ -16,6 +20,194 @@ void generate_combinations(const std::vector<int>& candidates, int points_to_rem
         generate_combinations(candidates, points_to_remove, i + 1, selected, combinations);
         selected.pop_back();
     }
+}
+
+void test_model() {
+    MechanicalModel model = create_model(2, 2);
+
+    assert(model.width == 2);
+    assert(model.height == 2);
+    assert(model.points.size() == 4);
+    assert(model.springs.size() == 6);
+
+    // Check mass points
+    for (int i = 0; i < model.points.size(); i++) {
+        assert(model.points[i].x == i % model.width);
+        assert(model.points[i].z == i / model.width);
+        assert(model.points[i].active);
+    }
+
+    // Check springs
+    int diagonal_count = 0;
+    int straight_count = 0;
+
+    for (int i = 0; i < model.springs.size(); i++) {
+        const Spring& spring = model.springs[i];
+
+        assert(spring.i >= 0 && spring.i < 4);
+        assert(spring.j >= 0 && spring.j < 4);
+        assert(spring.i != spring.j);
+
+        double dx = model.points[spring.j].x - model.points[spring.i].x;
+        double dz = model.points[spring.j].z - model.points[spring.i].z;
+
+        double length = std::sqrt(dx * dx + dz * dz);
+
+        assert(std::abs(spring.k - 1.0 / length) < 1e-8);
+
+        if (dx != 0.0 && dz != 0.0) {
+            diagonal_count++;
+        } else {
+            straight_count++;
+        }
+    }
+
+    assert(diagonal_count == 2);
+    assert(straight_count == 4);
+
+    // Check bearings and forces
+    set_bearing(model, 0, 0, true, true);
+    set_force(model, 1, 1, 0.0, 10.0);
+
+    assert(model.points[0].fixed_x);
+    assert(model.points[0].fixed_z);
+    assert(model.points[3].fx == 0.0);
+    assert(model.points[3].fz == 10.0);
+
+    // Check invalid positions
+    assert(!is_valid_position(model, -1, 0));
+    assert(!is_valid_position(model, 2, 0));
+    assert(!is_valid_position(model, 0, 2));
+
+    std::cout << "Model test passed." << std::endl;
+}
+
+void test_solver() {
+    MechanicalModel model = create_model(2, 2);
+    const double tolerance = 1e-4;
+
+    set_bearing(model, 0, 0, true, true);
+    set_bearing(model, 1, 0, false, true);
+    set_force(model, 1, 1, 0.0, 10.0);
+
+    solve_model(model);
+
+    // Check displacements
+    assert(std::abs(model.points[0].ux) < tolerance);
+    assert(std::abs(model.points[0].uz) < tolerance);
+
+    assert(std::abs(model.points[1].ux + 1.03553) < tolerance);
+    assert(std::abs(model.points[1].uz) < tolerance);
+
+    assert(std::abs(model.points[2].ux + 5.0) < tolerance);
+    assert(std::abs(model.points[2].uz + 1.03553) < tolerance);
+
+    assert(std::abs(model.points[3].ux + 6.03553) < tolerance);
+    assert(std::abs(model.points[3].uz - 8.96447) < tolerance);
+
+    // Check point energies
+    assert(std::abs(model.points[0].energy - 1.29442) < tolerance);
+    assert(std::abs(model.points[1].energy - 21.1167) < tolerance);
+    assert(std::abs(model.points[2].energy - 1.29442) < tolerance);
+    assert(std::abs(model.points[3].energy - 21.1167) < tolerance);
+
+    // Check total energy
+    double total_energy = 0.0;
+
+    for (int i = 0; i < model.points.size(); i++) {
+        total_energy += model.points[i].energy;
+    }
+
+    assert(std::abs(2.0 * total_energy - calculate_compliance(model)) < tolerance);
+
+    // Check inactive mass points
+    model.points[2].active = false;
+
+    solve_model(model);
+
+    assert(std::abs(model.points[2].ux) < tolerance);
+    assert(std::abs(model.points[2].uz) < tolerance);
+    assert(std::abs(model.points[2].energy) < tolerance);
+
+    assert(std::abs(model.points[3].ux + 10.0) < tolerance);
+    assert(std::abs(model.points[3].uz - 10.0) < tolerance);
+
+    assert(std::abs(model.points[1].energy - 25.0) < tolerance);
+    assert(std::abs(model.points[3].energy - 25.0) < tolerance);
+
+    // Check inactive springs
+    for (int i = 0; i < model.springs.size(); i++) {
+        const Spring& spring = model.springs[i];
+
+        if (spring.i == 2 || spring.j == 2) {
+            assert(std::abs(spring.energy) < tolerance);
+        }
+    }
+
+    std::cout << "Solver test passed." << std::endl;
+}
+
+void test_connectivity() {
+    MechanicalModel model = create_model(3, 3);
+
+    // Complete structure
+    assert(is_connected(model));
+
+    // Remove center point
+    model.points[4].active = false;
+    assert(is_connected(model));
+
+    // Separate left and right sides
+    model.points[1].active = false;
+    model.points[7].active = false;
+    assert(!is_connected(model));
+
+    // Remove all points
+    for (int i = 0; i < model.points.size(); i++) {
+        model.points[i].active = false;
+    }
+
+    assert(!is_connected(model));
+
+    std::cout << "Connectivity test passed." << std::endl;
+}
+
+
+void test_stability() {
+    MechanicalModel model = create_model(2, 2);
+
+    // No bearings
+    assert(!is_mechanically_stable(model));
+
+    // One fixed bearing
+    set_bearing(model, 0, 0, true, true);
+    assert(!is_mechanically_stable(model));
+
+    // Add movable bearing
+    set_bearing(model, 1, 0, false, true);
+    assert(is_mechanically_stable(model));
+
+    // Remove one mass point
+    model.points[2].active = false;
+    assert(is_mechanically_stable(model));
+
+    // Remove movable bearing
+    set_bearing(model, 1, 0, false, false);
+    assert(!is_mechanically_stable(model));
+
+    std::cout << "Stability test passed." << std::endl;
+}
+
+
+void run_tests() {
+    std::cout << "\nRunning basic tests..." << std::endl;
+
+    test_model();
+    test_solver();
+    test_connectivity();
+    test_stability();
+
+    std::cout << "All basic tests passed.\n" << std::endl;
 }
 
 void test_optimizer() {
