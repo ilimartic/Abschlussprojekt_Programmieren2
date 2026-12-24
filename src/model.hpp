@@ -27,10 +27,9 @@ struct MechanicalModel {
     int height = 0;
     std::vector<MassPoint> points;
     std::vector<Spring> springs;
-
 };
 
-MechanicalModel create_model (int width, int height);
+MechanicalModel create_model(int width, int height);
 int set_bearing(MechanicalModel& model, int x, int z, bool fixed_x, bool fixed_z);
 int set_force(MechanicalModel& model, int x, int z, double fx, double fz);
 bool is_valid_position(const MechanicalModel& model, int x, int z);

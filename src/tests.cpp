@@ -8,8 +8,8 @@
 #include <cmath>
 #include <limits>
 
-
-void generate_combinations(const std::vector<int>& candidates, int points_to_remove, int start_index, std::vector<int>& selected, std::vector<std::vector<int>>& combinations) {
+void generate_combinations(const std::vector<int>& candidates, int points_to_remove, int start_index,
+                           std::vector<int>& selected, std::vector<std::vector<int>>& combinations) {
     if (selected.size() == points_to_remove) {
         combinations.push_back(selected);
         return;
@@ -172,7 +172,6 @@ void test_connectivity() {
     std::cout << "Connectivity test passed." << std::endl;
 }
 
-
 void test_stability() {
     MechanicalModel model = create_model(2, 2);
 
@@ -198,7 +197,6 @@ void test_stability() {
     std::cout << "Stability test passed." << std::endl;
 }
 
-
 void run_tests() {
     std::cout << "\nRunning basic tests..." << std::endl;
 
@@ -217,7 +215,7 @@ void test_optimizer() {
     set_bearing(model, 0, 2, true, true);
     set_bearing(model, 4, 2, false, true);
     set_force(model, 2, 0, 0.0, 10.0);
-    
+
     solve_model(model);
     const double target_mass = 10.0;
     double initial_compliance = calculate_compliance(model);
@@ -231,7 +229,6 @@ void test_optimizer() {
     std::vector<int> selected;
     generate_combinations(candidates, points_to_remove, 0, selected, combinations);
     std::cout << "Total combinations: " << combinations.size() << std::endl;
-
 
     double best_compliance = std::numeric_limits<double>::infinity();
     std::vector<int> best_combination;
@@ -293,8 +290,6 @@ void test_optimizer() {
         std::cout << "Direct comparison not possible." << std::endl;
     }
 }
-
-
 
 MechanicalModel test_mbb(MechanicalModel& initial_model) {
     const int width = 31;

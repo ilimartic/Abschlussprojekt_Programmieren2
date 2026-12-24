@@ -27,7 +27,8 @@ std::vector<int> get_removal_candidates(const MechanicalModel& model) {
             candidates.push_back(i);
         }
     }
-    std::sort(candidates.begin(), candidates.end(), [&model](int a, int b) {return model.points[a].energy < model.points[b].energy;});
+    std::sort(candidates.begin(), candidates.end(),
+              [&model](int a, int b) { return model.points[a].energy < model.points[b].energy; });
     return candidates;
 }
 
@@ -48,7 +49,7 @@ void optimize_model(MechanicalModel& model, double target_mass) {
     if (!std::isfinite(target_mass) || target_mass < 0.0 || !is_connected(model) || !is_mechanically_stable(model)) {
         return;
     }
-    
+
     double mass = calculate_mass(model);
     std::cout << "Initial mass: " << mass << "kg" << std::endl;
     std::cout << "Target mass: " << target_mass << "kg" << std::endl;

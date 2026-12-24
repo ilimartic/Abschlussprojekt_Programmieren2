@@ -14,13 +14,11 @@ ComputeMatrix kronecker_prod(ComputeMatrix& K, ComputeMatrix& O) {
 }
 
 ComputeMatrix spring_stiffness_matrix(double k) {
-    ComputeMatrix K(2,2);
-    K << k, -k,
-        -k, k;
+    ComputeMatrix K(2, 2);
+    K << k, -k, -k, k;
 
     return K;
 }
-
 
 ComputeMatrix orientation_matrix(const MassPoint& point_i, const MassPoint& point_j) {
     double dx = point_j.x - point_i.x;
@@ -28,13 +26,11 @@ ComputeMatrix orientation_matrix(const MassPoint& point_i, const MassPoint& poin
     double l = std::sqrt(dx * dx + dz * dz);
     double nx = dx / l;
     double nz = dz / l;
-    ComputeMatrix O(2,2);
-    O << nx * nx, nx * nz,
-        nx * nz, nz * nz;
-    
+    ComputeMatrix O(2, 2);
+    O << nx * nx, nx * nz, nx * nz, nz * nz;
+
     return O;
 }
-
 
 ComputeMatrix local_stiffness_matrix(const MechanicalModel& model, const Spring& spring) {
     ComputeMatrix K = spring_stiffness_matrix(spring.k);
@@ -43,7 +39,6 @@ ComputeMatrix local_stiffness_matrix(const MechanicalModel& model, const Spring&
 
     return Ko;
 }
-
 
 ComputeMatrix global_stiffness_matrix(const MechanicalModel& model) {
     int n = model.points.size();
@@ -57,7 +52,7 @@ ComputeMatrix global_stiffness_matrix(const MechanicalModel& model) {
         }
         ComputeMatrix Ko = local_stiffness_matrix(model, spring);
 
-        int indices[4] = {2 * spring.i, 2 * spring.i +1, 2 * spring.j, 2 * spring.j + 1};
+        int indices[4] = {2 * spring.i, 2 * spring.i + 1, 2 * spring.j, 2 * spring.j + 1};
 
         for (int row = 0; row < 4; row++) {
             for (int col = 0; col < 4; col++) {
@@ -69,10 +64,9 @@ ComputeMatrix global_stiffness_matrix(const MechanicalModel& model) {
     return Kg;
 }
 
-
 ComputeVector global_force_vector(const MechanicalModel& model) {
     int n = model.points.size();
-    int dof = 2 * n; 
+    int dof = 2 * n;
     ComputeVector F = ComputeVector::Zero(dof);
 
     for (int i = 0; i < n; i++) {
@@ -85,7 +79,6 @@ ComputeVector global_force_vector(const MechanicalModel& model) {
 
     return F;
 }
-
 
 void apply_boundary_conditions(const MechanicalModel& model, ComputeMatrix& Kg, ComputeVector& F) {
     for (int i = 0; i < model.points.size(); i++) {
@@ -104,13 +97,11 @@ void apply_boundary_conditions(const MechanicalModel& model, ComputeMatrix& Kg, 
     }
 }
 
-
 ComputeVector solve_displacements(const ComputeMatrix& Kg, const ComputeVector& F) {
-    ComputeVector u =  Kg.ldlt().solve(F);
+    ComputeVector u = Kg.ldlt().solve(F);
 
     return u;
 }
-
 
 void update_displacements(MechanicalModel& model, const ComputeVector& U) {
     for (int i = 0; i < model.points.size(); i++) {
@@ -118,7 +109,6 @@ void update_displacements(MechanicalModel& model, const ComputeVector& U) {
         model.points[i].uz = U[2 * i + 1];
     }
 }
-
 
 void calculate_spring_energies(MechanicalModel& model) {
     for (int i = 0; i < model.springs.size(); i++) {
@@ -132,17 +122,13 @@ void calculate_spring_energies(MechanicalModel& model) {
         const MassPoint& point_j = model.points[spring.j];
 
         ComputeVector u(4);
-        u << point_i.ux,
-            point_i.uz,
-            point_j.ux,
-            point_j.uz;
-        
+        u << point_i.ux, point_i.uz, point_j.ux, point_j.uz;
+
         ComputeMatrix Ko = local_stiffness_matrix(model, spring);
 
         spring.energy = (0.5 * u.transpose() * Ko * u)(0, 0);
     }
 }
-
 
 void calculate_point_energies(MechanicalModel& model) {
     for (int i = 0; i < model.points.size(); i++) {
@@ -155,7 +141,7 @@ void calculate_point_energies(MechanicalModel& model) {
         MassPoint& point_j = model.points[spring.j];
 
         if (!point_i.active || !point_j.active) {
-            continue;   
+            continue;
         }
 
         point_i.energy += 0.5 * spring.energy;
@@ -163,13 +149,12 @@ void calculate_point_energies(MechanicalModel& model) {
     }
 }
 
-
 void solve_model(MechanicalModel& model) {
     ComputeMatrix Kg = global_stiffness_matrix(model);
     ComputeVector F = global_force_vector(model);
 
     apply_boundary_conditions(model, Kg, F);
-    
+
     ComputeVector U = solve_displacements(Kg, F);
 
     update_displacements(model, U);
@@ -177,8 +162,6 @@ void solve_model(MechanicalModel& model) {
     calculate_spring_energies(model);
     calculate_point_energies(model);
 }
-
-
 
 bool is_mechanically_stable(const MechanicalModel& model) {
     ComputeMatrix Kg = global_stiffness_matrix(model);
@@ -199,7 +182,6 @@ bool is_mechanically_stable(const MechanicalModel& model) {
     }
     return true;
 }
-
 
 double calculate_compliance(const MechanicalModel& model) {
     double compliance = 0.0;

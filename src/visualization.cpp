@@ -4,7 +4,7 @@
 #include <cmath>
 
 void draw_bearing(const MassPoint& point, int screen_x, int screen_z) {
-    if (point.fixed_z) { 
+    if (point.fixed_z) {
         if (point.fixed_x) { // fixed x and z
             draw_line(screen_x, screen_z, screen_x - 10, screen_z + 15, 0, 0, 0);
             draw_line(screen_x, screen_z, screen_x + 10, screen_z + 15, 0, 0, 0);
@@ -39,7 +39,7 @@ void draw_force(const MassPoint& point, int screen_x, int screen_z, double force
     double force_magnitude = std::sqrt(point.fx * point.fx + point.fz * point.fz);
     double nx = point.fx / force_magnitude;
     double nz = point.fz / force_magnitude;
-    double x_orthogonal = - nz;
+    double x_orthogonal = -nz;
     double z_orthogonal = nx;
 
     const double head_length = 10.0;
@@ -65,7 +65,8 @@ double get_max_energy(const MechanicalModel& model) {
     return max_energy;
 }
 
-void draw_model(const MechanicalModel& model, double scale, double offset_x, double offset_z, double deformation_scale) {
+void draw_model(const MechanicalModel& model, double scale, double offset_x, double offset_z,
+                double deformation_scale) {
     double max_energy = get_max_energy(model);
 
     for (int i = 0; i < model.springs.size(); i++) {

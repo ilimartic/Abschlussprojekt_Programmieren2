@@ -15,7 +15,6 @@ int main() {
 
     run_tests();
 
-    
     while (running()) {
         begin_drawing();
 
@@ -25,6 +24,6 @@ int main() {
 
         end_drawing();
     }
-    
+
     return 0;
 }

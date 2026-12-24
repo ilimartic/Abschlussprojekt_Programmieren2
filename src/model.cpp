@@ -17,7 +17,6 @@ MechanicalModel create_model(int width, int height) {
         }
     }
 
-
     // Generate springs
     for (int z = 0; z < height; z++) {
         for (int x = 0; x < width; x++) {
@@ -52,7 +51,6 @@ MechanicalModel create_model(int width, int height) {
     return model;
 }
 
-
 int set_bearing(MechanicalModel& model, int x, int z, bool fixed_x, bool fixed_z) {
     if (!is_valid_position(model, x, z)) {
         return -1;
@@ -65,7 +63,7 @@ int set_bearing(MechanicalModel& model, int x, int z, bool fixed_x, bool fixed_z
 
 int set_force(MechanicalModel& model, int x, int z, double fx, double fz) {
     if (!is_valid_position(model, x, z)) {
-        return -1; 
+        return -1;
     }
     model.points[z * model.width + x].fx = fx;
     model.points[z * model.width + x].fz = fz;
@@ -74,6 +72,5 @@ int set_force(MechanicalModel& model, int x, int z, double fx, double fz) {
 }
 
 bool is_valid_position(const MechanicalModel& model, int x, int z) {
-    return x >= 0 && x < model.width &&
-           z >= 0 && z < model.height;
+    return x >= 0 && x < model.width && z >= 0 && z < model.height;
 }
