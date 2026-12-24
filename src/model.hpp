@@ -3,28 +3,28 @@
 #include <vector>
 
 struct MassPoint {
-    double x = 0.0;
-    double z = 0.0;
-    double ux = 0.0;
-    double uz = 0.0;
-    double fx = 0.0;
-    double fz = 0.0;
+    double x = 0.0;  // position [m]
+    double z = 0.0;  // position [m]
+    double ux = 0.0; // displacement [m]
+    double uz = 0.0; // displacement [m]
+    double fx = 0.0; // force [N]
+    double fz = 0.0; // force [N]
     bool fixed_x = false;
     bool fixed_z = false;
     bool active = true;
-    double energy = 0.0;
+    double energy = 0.0; // strain energy [J]
 };
 
 struct Spring {
-    int i = 0;
-    int j = 1;
-    double k = 0.0;
-    double energy = 0.0;
+    int i = 0;           // first mass point index
+    int j = 1;           // second mass point index
+    double k = 0.0;      // spring stiffness [N/m]
+    double energy = 0.0; // strain energy [J]
 };
 
 struct MechanicalModel {
-    int width = 0;
-    int height = 0;
+    int width = 0;  // number of mass points in x-directions
+    int height = 0; // number of mass points in z-directions
     std::vector<MassPoint> points;
     std::vector<Spring> springs;
 };

@@ -1,19 +1,14 @@
-#include <Eigen/Dense>
-#include <iostream>
 #define IGNORE_MISSING_TILES_FOLDER
 #include "mcigraph.hpp"
-#include "model.hpp"
-#include "solver.hpp"
-#include "connectivity.hpp"
-#include "optimizer.hpp"
 #include "visualization.hpp"
 #include "tests.hpp"
 
 int main() {
+    run_tests();
+    test_optimizer();
+
     MechanicalModel initial_model;
     MechanicalModel model = test_mbb(initial_model);
-
-    run_tests();
 
     while (running()) {
         begin_drawing();

@@ -6,7 +6,7 @@ MechanicalModel create_model(int width, int height) {
     model.width = width;
     model.height = height;
 
-    // Generate mass points
+    // generate mass points
     for (int z = 0; z < height; z++) {
         for (int x = 0; x < width; x++) {
             MassPoint point;
@@ -17,30 +17,30 @@ MechanicalModel create_model(int width, int height) {
         }
     }
 
-    // Generate springs
+    // generate springs
     for (int z = 0; z < height; z++) {
         for (int x = 0; x < width; x++) {
             Spring spring;
             spring.i = z * width + x;
-            // nach rechts
+            // right
             if (x < width - 1) {
                 spring.j = spring.i + 1;
                 spring.k = 1.0;
                 model.springs.push_back(spring);
             }
-            // nach unten
+            // down
             if (z < height - 1) {
                 spring.j = spring.i + width;
                 spring.k = 1.0;
                 model.springs.push_back(spring);
             }
-            // nach unten links
+            // down-left
             if (x > 0 && z < height - 1) {
                 spring.j = spring.i + width - 1;
                 spring.k = 1.0 / std::sqrt(2.0);
                 model.springs.push_back(spring);
             }
-            // nach unten rechts
+            // down-right
             if (x < width - 1 && z < height - 1) {
                 spring.j = spring.i + width + 1;
                 spring.k = 1.0 / std::sqrt(2.0);

@@ -1,7 +1,7 @@
 #include "solver.hpp"
 #include <cmath>
 
-ComputeMatrix kronecker_prod(ComputeMatrix& K, ComputeMatrix& O) {
+ComputeMatrix kronecker_prod(const ComputeMatrix& K, const ComputeMatrix& O) {
     ComputeMatrix result(2 * K.rows(), 2 * K.cols());
 
     for (Eigen::Index i = 0; i < K.rows(); ++i) {
@@ -149,7 +149,10 @@ void calculate_point_energies(MechanicalModel& model) {
     }
 }
 
-void solve_model(MechanicalModel& model) {
+bool solve_model(MechanicalModel& model) {
+    if (!is_mechanically_stable(model)) {
+        return false;
+    }
     ComputeMatrix Kg = global_stiffness_matrix(model);
     ComputeVector F = global_force_vector(model);
 
@@ -157,10 +160,15 @@ void solve_model(MechanicalModel& model) {
 
     ComputeVector U = solve_displacements(Kg, F);
 
+    if (!U.allFinite()) {
+        return false;
+    }
     update_displacements(model, U);
 
     calculate_spring_energies(model);
     calculate_point_energies(model);
+
+    return true;
 }
 
 bool is_mechanically_stable(const MechanicalModel& model) {

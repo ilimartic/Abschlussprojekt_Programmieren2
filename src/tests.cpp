@@ -1,5 +1,4 @@
 #include "tests.hpp"
-#include "model.hpp"
 #include "solver.hpp"
 #include "optimizer.hpp"
 #include "connectivity.hpp"
@@ -86,11 +85,14 @@ void test_solver() {
     MechanicalModel model = create_model(2, 2);
     const double tolerance = 1e-4;
 
+    // Check unstable model
+    assert(!solve_model(model));
+
     set_bearing(model, 0, 0, true, true);
     set_bearing(model, 1, 0, false, true);
     set_force(model, 1, 1, 0.0, 10.0);
 
-    solve_model(model);
+    assert(solve_model(model));
 
     // Check displacements
     assert(std::abs(model.points[0].ux) < tolerance);
@@ -123,7 +125,7 @@ void test_solver() {
     // Check inactive mass points
     model.points[2].active = false;
 
-    solve_model(model);
+    assert(solve_model(model));
 
     assert(std::abs(model.points[2].ux) < tolerance);
     assert(std::abs(model.points[2].uz) < tolerance);
@@ -219,12 +221,12 @@ void test_optimizer() {
     solve_model(model);
     const double target_mass = 10.0;
     double initial_compliance = calculate_compliance(model);
-    std::cout << "Initial compliance: " << initial_compliance << std::endl;
+    std::cout << "Initial compliance: " << initial_compliance << " J" << std::endl;
 
     std::vector<int> candidates = get_removal_candidates(model);
     int points_to_remove = calculate_mass(model) - target_mass;
     std::cout << "Removal candidates: " << candidates.size() << std::endl;
-    std::cout << "Points to remove " << points_to_remove << std::endl;
+    std::cout << "Points to remove: " << points_to_remove << std::endl;
 
     std::vector<int> selected;
     generate_combinations(candidates, points_to_remove, 0, selected, combinations);
@@ -267,7 +269,7 @@ void test_optimizer() {
         return;
     }
 
-    std::cout << "Best compliance: " << best_compliance << std::endl;
+    std::cout << "Best compliance: " << best_compliance << " J" << std::endl;
 
     std::cout << "Best removal combination: ";
     for (int i = 0; i < best_combination.size(); i++) {
@@ -281,7 +283,7 @@ void test_optimizer() {
 
     double greedy_compliance = calculate_compliance(greedy_model);
 
-    std::cout << "Greedy compliance: " << greedy_compliance << std::endl;
+    std::cout << "Greedy compliance: " << greedy_compliance << " J" << std::endl;
 
     if (calculate_mass(greedy_model) == target_mass && best_compliance > 0.0) {
         double deviation = (greedy_compliance / best_compliance - 1.0) * 100.0;
@@ -313,11 +315,11 @@ MechanicalModel test_mbb(MechanicalModel& initial_model) {
     double final_compliance = calculate_compliance(model);
 
     std::cout << "\nMBB benchmark results:" << std::endl;
-    std::cout << "Initial mass: " << initial_mass << "kg" << std::endl;
-    std::cout << "Final mass: " << final_mass << "kg" << std::endl;
-    std::cout << "Initial compliance: " << initial_compliance << std::endl;
-    std::cout << "Final compliance: " << final_compliance << std::endl;
-    std::cout << "Relative stiffness: " << initial_compliance / final_compliance * 100.0 << "%" << std::endl;
+    std::cout << "Initial mass: " << initial_mass << " kg" << std::endl;
+    std::cout << "Final mass: " << final_mass << " kg" << std::endl;
+    std::cout << "Initial compliance: " << initial_compliance << " J" << std::endl;
+    std::cout << "Final compliance: " << final_compliance << " J" << std::endl;
+    std::cout << "Relative stiffness: " << initial_compliance / final_compliance * 100.0 << " %" << std::endl;
 
     std::cout << std::boolalpha;
     std::cout << "Connected: " << is_connected(model) << std::endl;
