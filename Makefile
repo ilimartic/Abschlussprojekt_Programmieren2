@@ -1,3 +1,6 @@
+SHELL = cmd.exe
+.SHELLFLAGS = /C
+
 CC = g++ # compiler to use
 TARGET = build/topology_optimization.exe # default name of the exe
 CFLAGS = -Wall -Werror -Wno-error=sign-compare -Wno-error=narrowing -std=c++17 -O2 # default compiler flags
